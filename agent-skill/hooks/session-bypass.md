@@ -32,6 +32,10 @@ semantix extract --input ~/.semantix/sessions/<sessionID>.jsonl --scope user --p
 先使用 [MCode 转换示例](mcode.md)中的标准库 Python 导出器，再进入此提取路径；
 示例同时支持独立的用户偏好文件和增量水位。
 
+**Qoder Desktop (Qoder CN)** 的主会话位于 `~/.qoder-cn/projects/<encoded-workspace>/<session-uuid>.jsonl`
+（事件嵌套格式，含思考块、工具回显与子代理目录）。
+先使用 [Qoder Desktop 导出示例](qoder.md)中的标准库 Python 导出器（过滤、脱敏、增量水位、独立目录 `~/.semantix/sessions/qoder/`），再写入共享 `user.db`。
+
 ### B. 事件旁路（实时，semantix-agent 参考实现）
 
 Semantix Agent 已在 H1 挂载 `HarnessSink`
