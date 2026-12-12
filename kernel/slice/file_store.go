@@ -28,6 +28,8 @@ import (
 // vectors are kept as raw JSON bytes and never float-decoded on the read path
 // (vector search decodes them explicitly through EmbeddingCache).
 //
+// Multiple readers may coexist. The first mutation checks the snapshot and
+// takes the writer lease until Close. On ErrStoreBusy, reopen before retrying.
 // Design: docs/specs/slice-store-append-journal.md.
 type fileStore struct {
 	mu       sync.Mutex
@@ -35,6 +37,9 @@ type fileStore struct {
 	lease    *os.File // shared lifetime lease; excludes prune's maintenance window
 	closed   bool
 	readOnly bool // strict maintenance snapshot: no creation, repair or append fd
+
+	writer                *os.File    // exclusive writer lease, independent of the maintenance lease
+	baseInfo, journalInfo os.FileInfo // snapshot at open, checked on first write
 
 	entries map[string]*storedEntry
 	order   []*storedEntry // live+dead in arrival order; dead pruned at compaction
@@ -145,6 +150,7 @@ func (s *fileStore) load() error {
 		f.Close()
 		return err
 	}
+	s.baseInfo = st
 	h := sha256.New()
 	br := bufio.NewReader(io.TeeReader(f, h))
 	for {
@@ -194,6 +200,11 @@ func (s *fileStore) loadJournal() error {
 		return nil // lazily created on first write
 	}
 	if err != nil {
+		return err
+	}
+	s.journalInfo, err = jf.Stat()
+	if err != nil {
+		jf.Close()
 		return err
 	}
 	br := bufio.NewReader(jf)
@@ -283,16 +294,9 @@ func (s *fileStore) loadJournal() error {
 			s.journalSkipped++ // forward compatibility: unknown op, skip
 		}
 	}
-	jf.Close()
-	if s.readOnly {
-		return nil
-	}
-	s.jf, err = os.OpenFile(jpath, os.O_WRONLY|os.O_APPEND, 0o600)
-	if err != nil {
-		return err
-	}
-	s.jw = bufio.NewWriter(s.jf)
-	return nil
+	// Keep no append descriptor on readers. In particular, an idle reader
+	// must not prevent a writer from rotating the journal on Windows.
+	return jf.Close()
 }
 
 func (s *fileStore) journalPath() string { return s.path + ".journal" }
@@ -305,10 +309,17 @@ func (s *fileStore) stashJournal(reason string) error {
 	if s.readOnly {
 		return fmt.Errorf("slice: maintenance requires a healthy journal (%s)", reason)
 	}
+	// Repair is a mutation too. Never stash a journal replaced during load.
+	lock, err := s.lockSnapshot()
+	if err != nil {
+		return err
+	}
+	defer lock.Close()
 	stash := s.journalPath() + ".stash-" + strconv.FormatInt(time.Now().UnixNano(), 10)
 	if err := os.Rename(s.journalPath(), stash); err != nil {
 		return err
 	}
+	s.journalInfo = nil
 	fmt.Fprintf(os.Stderr, "semantix: slice store %s: journal out of sync (%s); moved to %s, base wins\n",
 		s.path, reason, stash)
 	return nil
@@ -372,10 +383,8 @@ func (s *fileStore) ensureJournalLocked() error {
 	return nil
 }
 
-// reopenJournalLocked re-attaches to the existing on-disk journal in append
-// mode without rewriting its header. Used only to recover the live journal
-// after a failed compaction base-rename (Issue #367): the file still holds real
-// records, so it must be reopened — not recreated — before writes resume.
+// reopenJournalLocked attaches to the existing journal on the first write
+// or after a failed compaction base-rename (Issue #367). Never replace it.
 func (s *fileStore) reopenJournalLocked() error {
 	jf, err := os.OpenFile(s.journalPath(), os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
@@ -420,7 +429,9 @@ func (s *fileStore) Put(sl *Slice) error {
 	// never persist in User scope, regardless of the writer. Applied before
 	// journaling so the on-disk state already satisfies the invariant.
 	EnforceAdmission(sl)
-	s.mu.Lock()
+	if err := s.lockForWrite(); err != nil {
+		return err
+	}
 	defer s.mu.Unlock()
 	e := entryFromSlice(sl)
 	if err := s.ensureJournalLocked(); err != nil {
@@ -476,7 +487,9 @@ func (s *fileStore) ListAll() ([]*Slice, error) {
 // Delete removes the slice with id; a missing id is a no-op (and writes
 // nothing — a delete of nothing should not create a journal).
 func (s *fileStore) Delete(id string) error {
-	s.mu.Lock()
+	if err := s.lockForWrite(); err != nil {
+		return err
+	}
 	defer s.mu.Unlock()
 	e := s.entries[id]
 	if e == nil {
@@ -499,7 +512,9 @@ func (s *fileStore) Delete(id string) error {
 // UpdateStats applies delta to the slice's stats (counters accumulate,
 // LastUsed max-merges — same rule journal replay uses).
 func (s *fileStore) UpdateStats(id string, delta SliceStats) error {
-	s.mu.Lock()
+	if err := s.lockForWrite(); err != nil {
+		return err
+	}
 	defer s.mu.Unlock()
 	e := s.entries[id]
 	if e == nil {
@@ -524,7 +539,9 @@ func (s *fileStore) UpdateStatsBatch(deltas map[string]SliceStats) error {
 	if len(deltas) == 0 {
 		return nil
 	}
-	s.mu.Lock()
+	if err := s.lockForWrite(); err != nil {
+		return err
+	}
 	defer s.mu.Unlock()
 	ids := make([]string, 0, len(deltas))
 	for id := range deltas {
@@ -566,6 +583,10 @@ func (s *fileStore) Close() error {
 	if s.jw != nil {
 		err = errors.Join(s.jw.Flush(), s.jf.Sync(), s.jf.Close())
 		s.jf, s.jw = nil, nil
+	}
+	if s.writer != nil {
+		err = errors.Join(err, s.writer.Close())
+		s.writer = nil
 	}
 	if s.lease != nil {
 		err = errors.Join(err, s.lease.Close())
@@ -624,11 +645,10 @@ func (s *fileStore) maybeCompactLocked() error {
 // so callers can run it unconditionally at process boundaries (gc, gateway
 // startup) without write amplification on clean stores.
 func (s *fileStore) Compact() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.closed {
-		return os.ErrClosed
+	if err := s.lockForWrite(); err != nil {
+		return err
 	}
+	defer s.mu.Unlock()
 	// Nothing folded, nothing corrupt to shed → true no-op (a header-only
 	// journal may linger; it stays correctly bound to the base generation).
 	if s.jOps == 0 && s.baseSkipped == 0 && s.journalSkipped == 0 {
@@ -643,7 +663,9 @@ func (s *fileStore) Compact() error {
 // must not call back into the store. Raw embedding bytes are preserved for
 // kept IDs even though the callback sees Embedding=nil clones.
 func (s *fileStore) CompactWith(rescore func([]*Slice) []*Slice) error {
-	s.mu.Lock()
+	if err := s.lockForWrite(); err != nil {
+		return err
+	}
 	defer s.mu.Unlock()
 	return s.compactLocked(rescore)
 }

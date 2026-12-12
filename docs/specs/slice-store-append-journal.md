@@ -144,10 +144,13 @@ journal 一行一条 JSON 对象，首行是 header：
   `rawExporter{ exportLines() ([][]byte, int, error) }`——Export 输出仍是**含向量的纯 v1
   JSONL**（无损备份 + 版本无关降级通道）；非 fileStore 实现回退 ListAll，行为不变。
   skipped = baseSkipped + journalSkipped。
-- **单写者声明**：不引入 flock（`syscall.Flock` 仅 unix，Windows 需分叉实现，仓库已有
-  Windows 权限断言分平台先例，不添新平台断裂面）。跨进程并发写的结果未定义——与 v1
-  同级（v1 是 rename 竞态整写丢失）；新方案最坏是丢更新 + stash 可诊断，不更糟。
-  advisory flock 列为 future hardening。
+- **单写者约束**（#595）。普通句柄共享维护锁，读者可以并存。首次修改时先独占稳定的
+  `<path>.writer.lock`，检查打开时的 base 和 journal 文件身份、大小及修改时间，
+  包括原先不存在的 journal。存在其他写者或快照已过期时返回 `ErrStoreBusy`，
+  调用方应关闭旧句柄，待其他写者退出后重新打开并重试。写锁持有到 `Close`，
+  由操作系统在进程退出时释放。两个锁文件都保留，避免路径重建产生不同锁。
+  统计写回、删除、GC 压实遵循同一约束。打开时如需移走失配日志，也先短暂取得
+  写锁并校验快照。旧版本不会遵守新增的写锁，升级时需先停用旧写者。
 
 ## 8. 降级路径
 
