@@ -416,12 +416,25 @@ func (s *fileStore) flushLocked() error {
 
 // Put inserts s, replacing any existing slice with the same ID.
 func (s *fileStore) Put(sl *Slice) error {
+	return s.put(sl, false)
+}
+
+// PutExtraction merges compatible history under the same lock as UpdateStats.
+// The caller indexes the resulting slice after a successful write.
+func (s *fileStore) PutExtraction(sl *Slice) error {
+	return s.put(sl, true)
+}
+
+func (s *fileStore) put(sl *Slice, retainHistory bool) error {
 	// Scope admission matrix (Issue #268): low-abstraction T/R slices can
 	// never persist in User scope, regardless of the writer. Applied before
 	// journaling so the on-disk state already satisfies the invariant.
 	EnforceAdmission(sl)
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if existing := s.entries[sl.ID]; retainHistory && existing != nil {
+		RetainExtractionHistory(sl, &existing.s)
+	}
 	e := entryFromSlice(sl)
 	if err := s.ensureJournalLocked(); err != nil {
 		return err
