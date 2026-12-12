@@ -2,7 +2,9 @@ package bm25
 
 import (
 	"errors"
+	"maps"
 	"math"
+	"slices"
 	"sort"
 	"sync"
 
@@ -100,7 +102,7 @@ func (ix *Index) Search(query string, k int, scope slice.Scope) ([]slice.Hit, er
 			}
 		}
 		hits = append(hits, slice.Hit{
-			Slice:              cloneSlice(doc.value),
+			Slice:              doc.value,
 			Score:              score,
 			Lexical:            1,
 			LexicalValid:       true,
@@ -116,7 +118,12 @@ func (ix *Index) Search(query string, k int, scope slice.Scope) ([]slice.Hit, er
 		return hits[i].Score > hits[j].Score
 	})
 	if len(hits) > k {
-		hits = hits[:k]
+		// Drop the backing array holding references to out-of-window documents.
+		hits = slices.Clone(hits[:k])
+	}
+	// Only the selected documents leave the read lock. Detach their mutable fields.
+	for i := range hits {
+		hits[i].Slice = cloneSlice(hits[i].Slice)
 	}
 	return hits, nil
 }
@@ -269,5 +276,8 @@ func cloneSlice(s *slice.Slice) *slice.Slice {
 	cloned := *s
 	cloned.Content = append([]byte(nil), s.Content...)
 	cloned.Embedding = append([]float32(nil), s.Embedding...)
+	cloned.Meta.Deps = maps.Clone(s.Meta.Deps)
+	cloned.Meta.Mtimes = maps.Clone(s.Meta.Mtimes)
+	cloned.Meta.SourceSessions = slices.Clone(s.Meta.SourceSessions)
 	return &cloned
 }
