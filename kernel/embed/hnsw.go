@@ -128,7 +128,10 @@ func (h *HNSW) Insert(id string, vec []float32) {
 func (h *HNSW) Remove(id string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.dead[id] = true
+	// Only graph nodes count towards Len, so only nodes can be tombstoned.
+	if h.nodes[id] != nil {
+		h.dead[id] = true
+	}
 }
 
 // Len reports the number of live indexed vectors.
