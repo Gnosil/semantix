@@ -385,8 +385,22 @@ func (s *fileStore) reopenJournalLocked() error {
 	return nil
 }
 
+// marshalStoreRecord returns the JSON payload without the trailing newline.
+// readJSONLLine counts the delimiter too. Check the encoded form (including
+// base64, escaped metadata and any journal envelope) before writing any bytes.
+func marshalStoreRecord(v any) ([]byte, error) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	if len(b)+1 > maxImportLine {
+		return nil, fmt.Errorf("%w: %d bytes including newline, limit %d", ErrRecordTooLarge, len(b)+1, maxImportLine)
+	}
+	return b, nil
+}
+
 func (s *fileStore) appendLocked(rec journalRecord) error {
-	b, err := json.Marshal(rec)
+	b, err := marshalStoreRecord(rec)
 	if err != nil {
 		return err
 	}
@@ -689,7 +703,7 @@ func (s *fileStore) compactLocked(rescore func([]*Slice) []*Slice) error {
 	h := sha256.New()
 	w := io.MultiWriter(&buf, h)
 	for _, e := range kept {
-		b, err := json.Marshal(dtoFromEntry(e))
+		b, err := marshalStoreRecord(dtoFromEntry(e))
 		if err != nil {
 			return err
 		}
