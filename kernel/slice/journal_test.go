@@ -116,7 +116,7 @@ func TestJournalTornTailTolerated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, cut := range []int{1, 3, 10, 25} {
+	for _, cut := range []int{0, 1, 3, 10, 25} {
 		if cut >= len(raw) {
 			continue
 		}
@@ -131,9 +131,28 @@ func TestJournalTornTailTolerated(t *testing.T) {
 		// The invariant is all-or-nothing: a record either applies fully
 		// (cut=1 only removes the trailing newline, the JSON is intact) or
 		// is dropped whole — never half-applied, never an open error.
-		if b, _ := st2.Get("b"); b != nil && string(b.Content) != "torn" {
-			t.Fatalf("cut %d: torn record half-applied: %+v", cut, b)
+		if b, err := st2.Get("b"); err != nil || (b != nil) != (cut <= 1) || (b != nil && string(b.Content) != "torn") {
+			t.Fatalf("cut %d: unexpected tail: %+v, %v", cut, b, err)
 		}
+		if got, err := os.ReadFile(jpath); err != nil || !bytes.Equal(got, raw[:len(raw)-cut]) {
+			t.Fatalf("cut %d: reading modified the journal: %v", cut, err)
+		}
+		if err := st2.Put(&Slice{ID: "next", Type: Prompt, Scope: Project, Content: []byte("new")}); err != nil {
+			t.Fatal(err)
+		}
+		if err := st2.(testStoreCloser).Close(); err != nil {
+			t.Fatal(err)
+		}
+
+		st3 := reopen(t, path)
+		for id, want := range map[string]string{"a": "keep", "b": "torn", "next": "new"} {
+			got, err := st3.Get(id)
+			present := id != "b" || cut <= 1
+			if err != nil || (got != nil) != present || (got != nil && string(got.Content) != want) {
+				t.Fatalf("cut %d: after append and reopen, %s = %+v, err = %v", cut, id, got, err)
+			}
+		}
+		closeTestStore(st3)
 	}
 }
 

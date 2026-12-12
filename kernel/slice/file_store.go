@@ -47,6 +47,7 @@ type fileStore struct {
 
 	jf             *os.File
 	jw             *bufio.Writer
+	needsSeparator bool // the last journal line was not newline-terminated
 	jOps           int
 	jBytes         int64
 	opsSinceSync   int
@@ -229,6 +230,11 @@ func (s *fileStore) loadJournal() error {
 		jf.Close()
 		return errors.New("slice: journal base content mismatch")
 	}
+	// Replay accepts a final JSON value without a newline. Keep read-only
+	// opens byte-preserving and separate the next write from that value or
+	// a torn record. Draining an oversized line loses its terminator info,
+	// so conservatively allow one extra blank line in that case.
+	s.needsSeparator = headerLine[len(headerLine)-1] != '\n'
 	for {
 		line, tooLong, err := readJSONLLine(br)
 		if err == io.EOF {
@@ -238,6 +244,7 @@ func (s *fileStore) loadJournal() error {
 			jf.Close()
 			return err
 		}
+		s.needsSeparator = tooLong || line[len(line)-1] != '\n'
 		if tooLong {
 			s.journalSkipped++
 			continue
@@ -368,6 +375,7 @@ func (s *fileStore) ensureJournalLocked() error {
 		return err
 	}
 	s.jf, s.jw = jf, bufio.NewWriter(jf)
+	s.needsSeparator = false
 	s.jOps, s.jBytes = 0, 0
 	return nil
 }
@@ -389,6 +397,13 @@ func (s *fileStore) appendLocked(rec journalRecord) error {
 	b, err := json.Marshal(rec)
 	if err != nil {
 		return err
+	}
+	if s.needsSeparator {
+		if err := s.jw.WriteByte('\n'); err != nil {
+			return err
+		}
+		s.needsSeparator = false
+		s.bytesSinceSync++
 	}
 	if _, err := s.jw.Write(append(b, '\n')); err != nil {
 		return err
