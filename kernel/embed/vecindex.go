@@ -65,7 +65,13 @@ func (vi *VectorIndex) Search(query []float32, k int) []Hit {
 		}
 		hits = append(hits, Hit{ID: id, Score: dot})
 	}
-	sort.Slice(hits, func(i, j int) bool { return hits[i].Score > hits[j].Score })
+	// Map traversal has no defined order. Break ties before cutting to k.
+	sort.Slice(hits, func(i, j int) bool {
+		if hits[i].Score == hits[j].Score {
+			return hits[i].ID < hits[j].ID
+		}
+		return hits[i].Score > hits[j].Score
+	})
 	if len(hits) > k {
 		hits = hits[:k]
 	}
