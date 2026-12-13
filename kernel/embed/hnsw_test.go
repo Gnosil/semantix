@@ -145,3 +145,25 @@ func fmtInt(n int) string {
 	}
 	return string(buf[i:])
 }
+
+func TestHNSWRemoveUnknownAndReinsert(t *testing.T) {
+	h := NewHNSW(DefaultHNSWConfig())
+	v := []float32{1, 0}
+	check := func(want int) {
+		t.Helper()
+		hits := h.Search(v, 1)
+		if h.Len() != want || len(hits) != want || (want == 1 && hits[0].ID != "live") {
+			t.Fatalf("Len=%d hits=%v, want %d live vectors", h.Len(), hits, want)
+		}
+	}
+	h.Remove("missing")
+	check(0)
+	h.Insert("live", v)
+	h.Remove("another")
+	check(1)
+	h.Remove("live")
+	h.Remove("live")
+	check(0)
+	h.Insert("live", v)
+	check(1)
+}
