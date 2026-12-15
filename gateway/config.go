@@ -329,6 +329,8 @@ type IngestConfig struct {
 
 // UpstreamConfig is one model channel (New API channel = one upstream).
 type UpstreamConfig struct {
+	// StablePrefix keeps retrieved data out of system messages and history.
+	StablePrefix  bool     `toml:"stable_prefix"`
 	ModelRevision string   `toml:"model_revision"`
 	Name          string   `toml:"name"`
 	BaseURL       string   `toml:"base_url"`
@@ -710,6 +712,9 @@ func (c *Config) validate() error {
 		}
 		if !supportedVendors[u.Vendor] {
 			return fmt.Errorf("gateway config: upstreams[%d] (%s): vendor %q is not supported by gateway v1 (supported: deepseek, openai, moonshot, anthropic)", i, u.Name, u.Vendor)
+		}
+		if u.StablePrefix && u.Vendor == "anthropic" {
+			return fmt.Errorf("gateway config: stable_prefix requires a chat completions upstream")
 		}
 		if !validCacheBreakpoints[u.CacheBreakpoints] {
 			return fmt.Errorf("gateway config: upstreams[%d] (%s): cache_breakpoints %q is not valid (always | l2_only | off)", i, u.Name, u.CacheBreakpoints)

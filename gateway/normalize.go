@@ -129,7 +129,7 @@ func (g *Gateway) answerHash(messages []chatMessage, alias string, up UpstreamCo
 		return "", err
 	}
 	raw, err := json.Marshal([]string{"plain-chat-v2", g.cfg.Store.AccessRevision, g.cfg.Store.Scope,
-		alias, up.Name, up.BaseURL, up.Vendor, up.UpstreamModel, up.ModelRevision, h})
+		alias, up.Name, up.BaseURL, up.Vendor, up.UpstreamModel, up.ModelRevision, fmt.Sprint(up.StablePrefix), h})
 	if err != nil {
 		return "", err
 	}

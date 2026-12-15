@@ -118,6 +118,7 @@ func New(cfg *Config) (*Gateway, error) {
 		scoped := *cfg
 		scoped.Store.DB = fmt.Sprintf("%s.%x", cfg.Store.DB, sha256.Sum256([]byte(cfg.Store.AccessRevision)))
 		scoped.Ingest.SessionsDir = ""
+		scoped.Retrieval.EventsLog = ""
 		cfg = &scoped
 	}
 	root := cfg.Store.DepsRoot
