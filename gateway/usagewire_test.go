@@ -16,7 +16,7 @@ func TestNormalizeUpstreamUsageShapes(t *testing.T) {
 			// (measured: prompt 2620, cached 2560).
 			name: "openai-style full prompt",
 			raw:  `{"prompt_tokens":2620,"completion_tokens":15,"total_tokens":2635,"prompt_tokens_details":{"cached_tokens":2560}}`,
-			want: normUsage{Prompt: 2620, Completion: 15, CacheHit: 2560},
+			want: normUsage{CacheReported: true, Prompt: 2620, Completion: 15, CacheHit: 2560},
 			ok:   true,
 		},
 		{
@@ -25,7 +25,7 @@ func TestNormalizeUpstreamUsageShapes(t *testing.T) {
 			// input + cache_read (measured §2).
 			name: "anthropic-style incremental hit",
 			raw:  `{"input_tokens":64,"output_tokens":15,"cache_read_input_tokens":2556}`,
-			want: normUsage{Prompt: 2620, Completion: 15, CacheHit: 2556},
+			want: normUsage{CacheReported: true, Prompt: 2620, Completion: 15, CacheHit: 2556},
 			ok:   true,
 		},
 		{
@@ -33,13 +33,13 @@ func TestNormalizeUpstreamUsageShapes(t *testing.T) {
 			// present, zero-valued on a miss.
 			name: "anthropic-style constant fields miss",
 			raw:  `{"input_tokens":2620,"output_tokens":20,"cache_creation_input_tokens":0,"cache_read_input_tokens":0}`,
-			want: normUsage{Prompt: 2620, Completion: 20, CacheHit: 0},
+			want: normUsage{CacheReported: false, Prompt: 2620, Completion: 20, CacheHit: 0},
 			ok:   true,
 		},
 		{
 			name: "deepseek top-level counters",
 			raw:  `{"prompt_tokens":100,"completion_tokens":9,"prompt_cache_hit_tokens":64,"prompt_cache_miss_tokens":36}`,
-			want: normUsage{Prompt: 100, Completion: 9, CacheHit: 64},
+			want: normUsage{CacheReported: true, Prompt: 100, Completion: 9, CacheHit: 64},
 			ok:   true,
 		},
 		{
@@ -109,5 +109,24 @@ func TestAnthropicResponseCarriesCacheWrite(t *testing.T) {
 	nu, ok := parseUsageBody(out)
 	if !ok || nu.Prompt != 410 || nu.CacheWrite != 400 || nu.CacheHit != 0 {
 		t.Errorf("round trip: %+v ok=%v body=%s", nu, ok, out)
+	}
+}
+
+func TestResponsesCacheAccounting(t *testing.T) {
+	for _, tc := range []struct {
+		raw          string
+		count        int64
+		observed, ok bool
+	}{
+		{`{"input_tokens":24,"input_tokens_details":{"cached_tokens":16},"output_tokens":2}`, 16, true, true},
+		{`{"input_tokens":24,"input_tokens_details":{"cached_tokens":0}}`, 0, true, true},
+		{`{"input_tokens":24}`, 0, false, true},
+		{`{"input_tokens":24,"input_tokens_details":{"cached_tokens":25}}`, 0, false, false},
+		{`{"prompt_tokens":24,"prompt_tokens_details":{"cached_tokens":16},"estimator":"bytes/4"}`, 0, false, false},
+	} {
+		u, ok := parseUsageRaw([]byte(tc.raw))
+		if ok != tc.ok || u.CacheReported != tc.observed || u.CacheHit != tc.count {
+			t.Errorf("%s -> %+v (%t)", tc.raw, u, ok)
+		}
 	}
 }

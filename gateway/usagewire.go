@@ -27,13 +27,17 @@ type upstreamUsage struct {
 	CacheReadInputTokens     int `json:"cache_read_input_tokens"`
 	// OpenAI style
 	PromptTokensDetails *struct {
-		CachedTokens int `json:"cached_tokens"`
+		CachedTokens *int `json:"cached_tokens"`
 		// CacheCreationTokens is a semantix extension on the OpenAI shape:
 		// the gateway's Anthropic adapter carries the upstream
 		// cache_creation_input_tokens here so OpenAI-surface clients (and
 		// the gateway's own usage log) can see cache writes.
 		CacheCreationTokens int `json:"cache_creation_tokens"`
 	} `json:"prompt_tokens_details"`
+	// Responses reports total input inclusive of cached tokens.
+	InputTokensDetails *struct {
+		CachedTokens *int `json:"cached_tokens"`
+	} `json:"input_tokens_details"`
 	// Estimator marks usage synthesized by a semantix gateway (bytes/4).
 	// It must never be re-ingested as exact provider accounting.
 	Estimator string `json:"estimator"`
@@ -45,10 +49,11 @@ type upstreamUsage struct {
 // it (billed at the cache-write premium; 0 when the provider reports none
 // or has no write premium), Completion the full output.
 type normUsage struct {
-	Prompt     int64
-	Completion int64
-	CacheHit   int64
-	CacheWrite int64
+	CacheReported bool
+	Prompt        int64
+	Completion    int64
+	CacheHit      int64
+	CacheWrite    int64
 }
 
 // normalizeUpstreamUsage folds one wire usage into normUsage. ok is false
@@ -69,8 +74,14 @@ func normalizeUpstreamUsage(u *upstreamUsage) (normUsage, bool) {
 		completion = u.OutputTokens
 	}
 	hit := u.PromptCacheHitTokens
-	if hit == 0 && u.PromptTokensDetails != nil {
-		hit = u.PromptTokensDetails.CachedTokens
+	reported := hit != 0 || u.CacheReadInputTokens != 0
+	if hit == 0 && u.PromptTokensDetails != nil && u.PromptTokensDetails.CachedTokens != nil {
+		hit = *u.PromptTokensDetails.CachedTokens
+		reported = true
+	}
+	if hit == 0 && u.InputTokensDetails != nil && u.InputTokensDetails.CachedTokens != nil {
+		hit = *u.InputTokensDetails.CachedTokens
+		reported = true
 	}
 	if hit == 0 {
 		hit = u.CacheReadInputTokens
@@ -82,7 +93,10 @@ func normalizeUpstreamUsage(u *upstreamUsage) (normUsage, bool) {
 	if prompt == 0 && completion == 0 && hit == 0 {
 		return normUsage{}, false
 	}
-	return normUsage{Prompt: int64(prompt), Completion: int64(completion), CacheHit: int64(hit), CacheWrite: int64(write)}, true
+	if prompt < 0 || completion < 0 || hit < 0 || hit > prompt || write < 0 {
+		return normUsage{}, false
+	}
+	return normUsage{CacheReported: reported, Prompt: int64(prompt), Completion: int64(completion), CacheHit: int64(hit), CacheWrite: int64(write)}, true
 }
 
 // parseUsageRaw normalizes a bare usage JSON object (e.g. the aggregated

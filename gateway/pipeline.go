@@ -422,6 +422,9 @@ func (g *Gateway) passthrough(w http.ResponseWriter, resp *http.Response, sessio
 		ev.TokensIn = nu.Prompt
 		ev.TokensOut = nu.Completion
 		ev.CacheHitToken = nu.CacheHit
+		if nu.CacheReported {
+			ev.ProviderCachedTokens = &nu.CacheHit
+		}
 		ev.CacheWriteToken = nu.CacheWrite
 		ev.Exact = true
 	}
@@ -522,6 +525,9 @@ func (g *Gateway) streamThrough(w http.ResponseWriter, resp *http.Response, sess
 		ev.TokensIn = nu.Prompt
 		ev.TokensOut = nu.Completion
 		ev.CacheHitToken = nu.CacheHit
+		if nu.CacheReported {
+			ev.ProviderCachedTokens = &nu.CacheHit
+		}
 		ev.CacheWriteToken = nu.CacheWrite
 		ev.Exact = true
 	}

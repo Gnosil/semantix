@@ -1007,6 +1007,9 @@ func (g *Gateway) streamThroughAnthropic(w http.ResponseWriter, resp *http.Respo
 		ev.TokensIn = nu.Prompt
 		ev.TokensOut = nu.Completion
 		ev.CacheHitToken = nu.CacheHit
+		if nu.CacheReported {
+			ev.ProviderCachedTokens = &nu.CacheHit
+		}
 		ev.CacheWriteToken = nu.CacheWrite
 		ev.Exact = true
 	}
