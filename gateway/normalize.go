@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -118,4 +119,82 @@ func parseChatRequest(body []byte) (*chatRequest, error) {
 		return nil, fmt.Errorf("no user message with text content found")
 	}
 	return &req, nil
+}
+
+// answerHash versions the replay contract independently of the retrieval query.
+// Streaming changes framing only. Never promote old message-only fingerprints.
+func (g *Gateway) answerHash(messages []chatMessage, alias string, up UpstreamConfig) (string, error) {
+	h, err := contextHash(messages)
+	if err != nil {
+		return "", err
+	}
+	raw, err := json.Marshal([]string{"plain-chat-v2", g.cfg.Store.AccessRevision, g.cfg.Store.Scope,
+		alias, up.Name, up.BaseURL, up.Vendor, up.UpstreamModel, up.ModelRevision, fmt.Sprint(up.StablePrefix), h})
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:]), nil
+}
+
+// plainContract validates original fields before parser defaults or adapters
+// discard them. The replay writer only implements one text completion.
+func plainContract(raw []byte, req *chatRequest) bool {
+	b, ok := plainObject(raw)
+	if !ok || b["model"] == nil || b["messages"] == nil {
+		return false
+	}
+	for k, v := range b {
+		switch k {
+		case "model", "messages":
+		case "stream":
+			if string(v) != "true" && string(v) != "false" {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	var msgs []json.RawMessage
+	if json.Unmarshal(b["messages"], &msgs) != nil || len(msgs) != len(req.Messages) {
+		return false
+	}
+	for i, rawMsg := range msgs {
+		obj, ok := plainObject(rawMsg)
+		if !ok || len(obj) != 2 || obj["role"] == nil || obj["content"] == nil {
+			return false
+		}
+		if _, ok := req.Messages[i].Content.(string); !ok {
+			return false
+		}
+		switch req.Messages[i].Role {
+		case "user", "system", "assistant", "developer":
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// json.Unmarshal alone would silently accept duplicate object keys.
+func plainObject(raw []byte) (map[string]json.RawMessage, bool) {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if t, e := dec.Token(); e != nil || t != json.Delim('{') {
+		return nil, false
+	}
+	fields := map[string]json.RawMessage{}
+	for dec.More() {
+		k, e := dec.Token()
+		name, ok := k.(string)
+		if e != nil || !ok || fields[name] != nil {
+			return nil, false
+		}
+		var value json.RawMessage
+		if dec.Decode(&value) != nil {
+			return nil, false
+		}
+		fields[name] = value
+	}
+	// The enclosing request has already passed json.Unmarshal.
+	return fields, true
 }

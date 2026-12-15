@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -106,6 +107,20 @@ func disableEnv() bool {
 // injector + L3 decider. It never starts network listeners — the caller
 // (cmd/semantix-gateway) does.
 func New(cfg *Config) (*Gateway, error) {
+	if cfg.Store.AccessRevision != "" {
+		for _, up := range cfg.Upstreams {
+			if strings.TrimSpace(up.ModelRevision) == "" {
+				return nil, fmt.Errorf("gateway: model_revision required for an access_revision store")
+			}
+		}
+		// Keep the caller's config unchanged across restarts. Separate L2 as
+		// well as L3, including journals, under the operator's ACL revision.
+		scoped := *cfg
+		scoped.Store.DB = fmt.Sprintf("%s.%x", cfg.Store.DB, sha256.Sum256([]byte(cfg.Store.AccessRevision)))
+		scoped.Ingest.SessionsDir = ""
+		scoped.Retrieval.EventsLog = ""
+		cfg = &scoped
+	}
 	root := cfg.Store.DepsRoot
 	if root == "" {
 		root = "."
@@ -432,6 +447,9 @@ func parseScope(s string) (slice.Scope, error) {
 // overrides the configured default (design §4.4 方案 B hook; the header is
 // injected by the New API channel config, clients never touch it).
 func (g *Gateway) resolveScope(r *http.Request) (slice.Scope, error) {
+	if g.cfg.Store.AccessRevision != "" && r.Header.Get("x-semantix-scope") != "" {
+		return 0, fmt.Errorf("gateway: scope is set by the server")
+	}
 	v := r.Header.Get("x-semantix-scope")
 	if v == "" {
 		return g.injector.Scope, nil

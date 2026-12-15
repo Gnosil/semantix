@@ -89,3 +89,7 @@ Semantix 的 adapter 监听 Semantix（或任意 harness）并翻译为上述契
 | `PrefetchHit` / `PrefetchWaste` | 预取策略调参 |
 | `Compact` | 压缩统计 |
 | `EvolutionTick` | 参数持久化 + 审计 |
+
+### Gateway usage JSONL
+
+The separate `kernel/usage.Event` stream adds optional `provider_cached_tokens`. Count only provider-reported prefix tokens here, including explicit zeroes from Chat and Responses token details. Absence means unverified or unavailable. Legacy `cache_hit_tokens` can contain estimated bytes saved by an L3 replay. Such a replay sets `l3_reuse` and omits the new provider field. Provider counts alone cannot distinguish GPU and offloaded cache hits or establish GPU cost.

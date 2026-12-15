@@ -107,7 +107,7 @@ func TestGatewayRetrieverKindsL3Hit(t *testing.T) {
 			srv := httptest.NewServer(g)
 			defer srv.Close()
 
-			chash, _ := contextHash([]chatMessage{msg("user", "hello world")})
+			chash, _ := g.answerHash([]chatMessage{msg("user", "hello world")}, "deepseek-chat", g.cfg.Upstreams[0])
 			seed(t, g, &slice.Slice{
 				ID: "l3-" + kind, Type: slice.Result, Scope: slice.Project,
 				Content: []byte("hello world hello world cached answer"),

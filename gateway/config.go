@@ -98,8 +98,11 @@ type ServerConfig struct {
 // StoreConfig selects the slice store (which also holds L3 cache entries,
 // per decision D4: one JSONL store).
 type StoreConfig struct {
-	DB    string `toml:"db"`
-	Scope string `toml:"scope"`
+	// AccessRevision is a trusted, per-instance authorization domain and epoch.
+	// Changing it isolates the file store and disables raw session ingestion.
+	AccessRevision string `toml:"access_revision"`
+	DB             string `toml:"db"`
+	Scope          string `toml:"scope"`
 	// DepsRoot is the project root that L3 dep fingerprints are verified
 	// against (design §3.5: "deps root provided by config"). Missing files
 	// fail closed → the cached entry is treated as stale.
@@ -326,6 +329,9 @@ type IngestConfig struct {
 
 // UpstreamConfig is one model channel (New API channel = one upstream).
 type UpstreamConfig struct {
+	// StablePrefix keeps retrieved data out of system messages and history.
+	StablePrefix  bool     `toml:"stable_prefix"`
+	ModelRevision string   `toml:"model_revision"`
 	Name          string   `toml:"name"`
 	BaseURL       string   `toml:"base_url"`
 	APIKey        string   `toml:"api_key"`
@@ -403,7 +409,7 @@ func Load(path string) (*Config, error) {
 func (c *Config) expand() error {
 	fields := []*string{
 		&c.Server.Addr, &c.Server.GatewayKey,
-		&c.Store.DB, &c.Store.Scope, &c.Store.DepsRoot,
+		&c.Store.DB, &c.Store.Scope, &c.Store.AccessRevision, &c.Store.DepsRoot,
 		&c.Retrieval.Retriever,
 		&c.Cache.JudgeAPIKey,
 		&c.Cache.JudgeBaseURL,
@@ -415,7 +421,7 @@ func (c *Config) expand() error {
 	}
 	for i := range c.Upstreams {
 		u := &c.Upstreams[i]
-		fields = append(fields, &u.Name, &u.BaseURL, &u.APIKey, &u.UpstreamModel, &u.Vendor)
+		fields = append(fields, &u.Name, &u.BaseURL, &u.APIKey, &u.UpstreamModel, &u.ModelRevision, &u.Vendor)
 		for j := range u.ModelAlias {
 			// Take the address of the slice element itself — a copy would
 			// make the ${VAR} substitution below a no-op.
@@ -706,6 +712,9 @@ func (c *Config) validate() error {
 		}
 		if !supportedVendors[u.Vendor] {
 			return fmt.Errorf("gateway config: upstreams[%d] (%s): vendor %q is not supported by gateway v1 (supported: deepseek, openai, moonshot, anthropic)", i, u.Name, u.Vendor)
+		}
+		if u.StablePrefix && u.Vendor == "anthropic" {
+			return fmt.Errorf("gateway config: stable_prefix requires a chat completions upstream")
 		}
 		if !validCacheBreakpoints[u.CacheBreakpoints] {
 			return fmt.Errorf("gateway config: upstreams[%d] (%s): cache_breakpoints %q is not valid (always | l2_only | off)", i, u.Name, u.CacheBreakpoints)

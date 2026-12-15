@@ -42,6 +42,9 @@ type Event struct {
 	TokensIn      int64 `json:"tokens_in"`
 	TokensOut     int64 `json:"tokens_out"`
 	CacheHitToken int64 `json:"cache_hit_tokens"`
+	// ProviderCachedTokens excludes semantic replay and byte estimates.
+	// nil means no verified cache count. An explicit zero is a measured miss.
+	ProviderCachedTokens *int64 `json:"provider_cached_tokens,omitempty"`
 	// CacheWriteToken is the subset of TokensIn written into the provider
 	// prefix cache (billed at the write premium, e.g. 1.25x on Anthropic's
 	// 5-minute TTL). Only providers that report writes fill it; omitted
