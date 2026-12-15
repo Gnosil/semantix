@@ -36,7 +36,12 @@ func (g *Gateway) handleChat(w http.ResponseWriter, r *http.Request, body []byte
 		return
 	}
 	query, _ := lastUserText(req.Messages)
-	chash, err := contextHash(req.Messages)
+	chash, err := g.answerHash(req.Messages, req.Model, up)
+	reusable := plainContract(body, req)
+	if !reusable {
+		// Non-replayable responses must not seed a later plain-text hit.
+		chash = "bypass:" + chash
+	}
 	if err != nil {
 		writeAPIError(w, http.StatusBadRequest, "invalid_request_error", err.Error())
 		return
@@ -65,7 +70,7 @@ func (g *Gateway) handleChat(w http.ResponseWriter, r *http.Request, body []byte
 	// kernel gate enforces context/model isolation (fail closed) on top of
 	// the dep-fingerprint chain. TTL is vendor-aware (design §3.5).
 	l3FalseHit := false
-	if !g.disabled {
+	if !g.disabled && reusable && scope == g.injector.Scope {
 		// Suspected false hit (Issue #262 §3.3): the user retries a query
 		// that was just served from L3 in this session — bypass L3 and go
 		// upstream so the retry gets a fresh answer, and record the
@@ -104,7 +109,7 @@ func (g *Gateway) handleChat(w http.ResponseWriter, r *http.Request, body []byte
 	var injectedTokens int64
 	var sliceHits int
 	var inj *inject.Injection
-	if !g.disabled {
+	if !g.disabled && scope == g.injector.Scope {
 		var ierr error
 		inj, ierr = g.injector.Build(query)
 		if ierr != nil {

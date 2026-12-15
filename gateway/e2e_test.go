@@ -202,7 +202,7 @@ func TestE2EL3HitZeroUpstreamCalls(t *testing.T) {
 	srv := httptest.NewServer(g)
 	defer srv.Close()
 
-	chash, _ := contextHash([]chatMessage{msg("user", "hello world")})
+	chash, _ := g.answerHash([]chatMessage{msg("user", "hello world")}, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: "l3-a", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("hello world hello world cached answer"),
@@ -232,7 +232,7 @@ func TestE2EL3UnknownCreatedAtFailsClosed(t *testing.T) {
 	srv := httptest.NewServer(g)
 	defer srv.Close()
 
-	chash, _ := contextHash([]chatMessage{msg("user", "hello world")})
+	chash, _ := g.answerHash([]chatMessage{msg("user", "hello world")}, "deepseek-chat", g.cfg.Upstreams[0])
 	s := &slice.Slice{
 		ID: "l3-legacy", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("hello world legacy cached answer"),
@@ -396,7 +396,7 @@ func TestE2EL3StreamingReplay(t *testing.T) {
 	srv := httptest.NewServer(g)
 	defer srv.Close()
 
-	chash, _ := contextHash([]chatMessage{msg("user", "widgets cached")})
+	chash, _ := g.answerHash([]chatMessage{msg("user", "widgets cached")}, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: "l3-s", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("widgets cached widgets cached stream answer"),
@@ -553,7 +553,7 @@ func TestE2ECrossContextIsolation(t *testing.T) {
 	defer srv.Close()
 
 	messagesA := []chatMessage{msg("system", "project alpha"), msg("user", "hello world cached")}
-	chashA, _ := contextHash(messagesA)
+	chashA, _ := g.answerHash(messagesA, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: "l3-ctx", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("hello world cached answer from context A"),
@@ -1144,7 +1144,7 @@ func TestE2EL3StreamingReplayHasUsage(t *testing.T) {
 	srv := httptest.NewServer(g)
 	defer srv.Close()
 
-	chash, _ := contextHash([]chatMessage{msg("user", "widgets cached")})
+	chash, _ := g.answerHash([]chatMessage{msg("user", "widgets cached")}, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: "l3-gw7", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("widgets cached widgets cached stream answer"),
@@ -1172,7 +1172,7 @@ func TestE2EL3HitSyntheticUsageEstimator(t *testing.T) {
 	srv := httptest.NewServer(g)
 	defer srv.Close()
 
-	chash, _ := contextHash([]chatMessage{msg("user", "hello world")})
+	chash, _ := g.answerHash([]chatMessage{msg("user", "hello world")}, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: "l3-gw7b", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("hello world hello world cached answer"),
@@ -1368,7 +1368,7 @@ func TestE2EFalseHitRetryBypassesL3(t *testing.T) {
 	srv := httptest.NewServer(g)
 	defer srv.Close()
 
-	chash, _ := contextHash([]chatMessage{msg("user", "hello world")})
+	chash, _ := g.answerHash([]chatMessage{msg("user", "hello world")}, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: "l3-a", Type: slice.Result, Scope: slice.Project,
 		Content: []byte("hello world hello world cached answer"),

@@ -62,7 +62,7 @@ func newJudgingGateway(t *testing.T, upURL, judgeBase string) *Gateway {
 // seedGreyCandidate indexes a Result slice that the query will retrieve.
 func seedGreyCandidate(t *testing.T, g *Gateway, id, query string) {
 	t.Helper()
-	chash, _ := contextHash([]chatMessage{msg("user", query)})
+	chash, _ := g.answerHash([]chatMessage{msg("user", query)}, "deepseek-chat", g.cfg.Upstreams[0])
 	seed(t, g, &slice.Slice{
 		ID: id, Type: slice.Result, Scope: slice.Project,
 		Content: []byte(query + " " + query + " cached answer"),
