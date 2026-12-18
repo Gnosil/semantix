@@ -562,6 +562,18 @@ func newSlice(t SliceType, sc Scope, content []byte, meta SliceMeta) *Slice {
 	}
 }
 
+// SetExtractionScope finalizes the scope before ingest persists and indexes
+// an extracted slice. Only re-key local content IDs: custom extractors may
+// supply opaque identifiers, and ordinary Store.Put must preserve them.
+func SetExtractionScope(s *Slice, target Scope) {
+	original := s.Scope
+	s.Scope = target
+	EnforceAdmission(s)
+	if s.Scope != original && s.ID == sliceID(s.Content, s.Type, original) {
+		s.ID = sliceID(s.Content, s.Type, s.Scope)
+	}
+}
+
 // sliceID is a deterministic content-derived ID. Type and scope are mixed in
 // so identical content of different kinds cannot collide.
 func sliceID(content []byte, t SliceType, sc Scope) string {
