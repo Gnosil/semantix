@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"sort"
@@ -57,9 +58,11 @@ func Export(store Store, w io.Writer) (count, skipped int, err error) {
 	return n, 0, nil
 }
 
-// maxImportLine bounds a single accepted JSONL line; longer lines are treated
-// as corrupt input and skipped (counted), never fatal. Matches the store's
-// own 8 MiB tolerance (fileStore.readAll).
+// ErrRecordTooLarge means the encoded line could not be read back by the store.
+var ErrRecordTooLarge = errors.New("slice: JSONL record too large")
+
+// maxImportLine is shared by store writers, replay and import. It includes
+// the newline when present.
 const maxImportLine = 8 * 1024 * 1024
 
 // Import reads JSONL produced by Export (or any JSONL store file) and stores
@@ -110,6 +113,11 @@ func Import(store Store, r io.Reader, origin Origin) (imported, skipped int, err
 			sl.Meta.ResultVerificationEvidence = ""
 		}
 		if err := store.Put(&sl); err != nil {
+			// The import line may fit while the journal envelope does not.
+			if errors.Is(err, ErrRecordTooLarge) {
+				skipped++
+				continue
+			}
 			return imported, skipped, err
 		}
 		imported++
