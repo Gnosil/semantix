@@ -73,6 +73,11 @@ export default function FinaleInfo({ locale = "zh-CN" }: LocaleProps) {
                 </li>
               ))}
               <li>
+                <a href="/uni/" className={navLinkClass}>
+                  Uni Desktop
+                </a>
+              </li>
+              <li>
                 <a
                   href={siteIdentity.repositoryUrl}
                   target="_blank"
