@@ -4,69 +4,54 @@
   const q = (selector) => document.querySelector(selector);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const ripples = q('#tide g');
-  for (let n = 0; n < 62; n++) {
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    const t = n / 61;
-    const wave = Math.sin(t * Math.PI);
-    path.setAttribute('d', [
-      'M -50 ' + (115 + t * 328),
-      'C 150 ' + (80 + t * 393) + ' 258 ' + (565 - t * 304) + ' 535 ' + (454 + t * 32),
-      'S 866 462 1075 ' + (401 + t * 52),
-      'C 1380 ' + (503 - t * 423) + ' 1400 ' + (125 + t * 305) + ' 1650 ' + (78 + t * 456),
-    ].join(' '));
-    path.setAttribute('opacity', String(0.16 + wave * 0.37));
-    ripples.append(path);
-  }
-
-  // This example stays on the device. The five stops share one task and one approval history.
+  // Synthetic four-seat pilot. See hub/auto-follow.test.ts. No team data is read or sent.
   const events = [
     {
-      phase: '已派单',
+      phase: '已授权',
       actor: '林',
-      speech: '请按已验收数量核算尾款，列出单价和预付款。',
-      response: '已派给苏禾，我会跟进。',
-      detail: '我会在 14:00 提醒她汇报进度，结果交给你验收。',
-      action: '查看进度',
+      speech: '本次活动总投入控制在 12 万元内，至少拿到 80 条合格线索。',
+      response: '我会把三个岗位的成果放在一起核对。',
+      detail: '财务核预算，人力排班，市场做方案。每人确认同步自己的工作成果就行，无需另填汇报表。',
+      action: '查看冲突',
     },
     {
-      phase: '跟进中',
-      actor: '苏',
-      speech: '已核对 96 件，还有 2 件缺补验记录。',
-      response: '到了跟进时间，我已提醒苏禾。',
-      detail: '她会先按已验收的 96 件计算，另外两件等补验后再确认。',
-      action: '查看交件',
+      phase: '有冲突',
+      actor: '市场',
+      speech: '市场初稿报价 10 万元，需 15 人日，预计 120 条线索。',
+      response: '超出 1 万元，缺 5 人日。我只请市场修订。',
+      detail: '财务确认固定支出 3 万元，余下 9 万元。人力仅有 10 人日。预计数量也不能代替最低承诺。',
+      action: '查看修订',
     },
     {
-      phase: '待验收',
-      actor: '苏',
-      speech: '96 件 × 120 元 − 预付款 3,000 元，尾款 8,520 元。',
-      response: '苏禾已交件，等你验收。',
-      detail: '两件补验记录刚到。若要把这两件计入尾款，请退回并说明修改要求。',
-      action: '退回重做',
+      phase: '待补足',
+      actor: '市场',
+      speech: '市场已将报价降到 8 万元，需 9 人日，保底 68 条。',
+      response: '预算和人手已满足，保底还差 12 条。',
+      detail: '我把差额发给了市场。财务和人力的成果继续有效，两边都不用重新提交。',
+      action: '查看定稿',
     },
     {
-      phase: '待重做',
+      phase: '已批准',
       actor: '林',
-      speech: '另两件已补验通过，请按 98 件重算并注明差额。',
-      response: '已退回苏禾，保留第一版记录。',
-      detail: '我把修改要求带回了原任务。苏禾提交新结果后，我会再通知你。',
-      action: '查看复交',
+      speech: '新报价 8.6 万元，需 10 人日，保底 80 条。我已核对，批准执行。',
+      response: '含固定支出共 11.6 万元，已按分工通知三岗。',
+      detail: '财务核实际支出，人力核投入，市场核合格线索。收到结果后，我会再对照批准的方案。',
+      action: '查看执行',
     },
     {
-      phase: '待验收',
-      actor: '苏',
-      speech: '98 件 × 120 元 − 预付款 3,000 元，尾款 8,760 元。',
-      response: '苏禾已复交，尾款增加 240 元。',
-      detail: '本次补计了 2 件，每件 120 元。请核对金额并确认是否验收。',
-      action: '确认验收',
+      phase: '补件中',
+      actor: '市场',
+      speech: '市场已完成去重，当前有 78 条合格线索。',
+      response: '我已分别通知财务和市场，人力不用重报。',
+      detail: '实支 12.1 万元，财务需核查超出的 1,000 元。市场需补足 2 条线索。人力投入 10 人日，符合计划。',
+      action: '查看验收',
     },
     {
       phase: '已验收',
       actor: '林',
-      speech: '尾款 8,760 元，金额核对无误，确认验收。',
-      response: '验收完成，已通知苏禾。',
-      detail: '两次提交和你的修改意见都保存在这项任务中。',
+      speech: '退款已到账，线索已补齐。我已核对原件，确认验收。',
+      response: '总支出 11.6 万元，投入 10 人日，合格线索 80 条。',
+      detail: '你只在分工、批准和验收时做了决定。两次修订和执行后的补件，由我直接联系相应岗位。',
       action: '重新体验',
     },
   ];
@@ -81,9 +66,10 @@
     index = position;
     const item = events[index];
     q('#phase').textContent = item.phase;
+    q('#demo').classList.toggle('accepted', index === last);
     q('#speech').textContent = item.speech;
     q('#initial').textContent = item.actor;
-    q('.person').classList.toggle('assistant', item.actor === '苏');
+    q('.person').classList.toggle('assistant', item.actor === '市场');
     q('#response').textContent = item.response;
     q('#detail').textContent = item.detail;
     advance.firstChild.textContent = item.action + ' ';
@@ -104,11 +90,13 @@
     clearTimeout(timeout);
     timeout = undefined;
     play.textContent = '自动播放';
+    play.setAttribute('aria-pressed', 'false');
   };
   const start = () => {
     stop();
     if (index === last) show(0);
     play.textContent = '暂停播放';
+    play.setAttribute('aria-pressed', 'true');
     timeout = setTimeout(() => {
       show(index + 1);
       if (index === last) stop();

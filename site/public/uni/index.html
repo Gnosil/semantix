@@ -6,8 +6,8 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Uni 是一款会主动跟进工作的桌面 AI 助理。按文件夹保留对话，留意新材料，帮你分派任务、跟进进度、收回结果。支持 macOS 与 Windows。">
-  <title>Uni · 会主动跟进的 AI 助理</title>
+  <meta name="description" content="一个组织，一个 Agent。Uni 汇聚团队授权共享的工作信息，分析跨岗位的影响，让每个人及时知道自己该做什么。体验四人协作示例，下载 macOS 或 Windows 双人内测版。">
+  <title>Uni · 一个组织，一个 Agent</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <script defer src="./site.js"></script>
@@ -23,14 +23,15 @@
     <symbol id="clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.8-6.5L3 8m0-5v5h5m4-.7v5l3.5 2"/></symbol>
     <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h4l3 3h8A2.5 2.5 0 0 1 22 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5z"/></symbol>
     <symbol id="bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0v1c0 3.3 2.4 5 2.4 6H3.6C3.6 16 6 14.2 6 11zm4 10q2 2.5 4 0"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.4 4.5L19 7"/></symbol>
+    <symbol id="budget" viewBox="0 0 24 24"><path d="M3 6.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 1 0-4h12v4m4 5h-4a2 2 0 0 0 0 4h4"/></symbol>
+    <symbol id="campaign" viewBox="0 0 24 24"><path d="M4 9h4L20 4v15L8 14H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2Zm4 0v5m-3 0 2 6h3l-2-6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.8-6.5L3 8m0-5v5h5"/></symbol>
     <symbol id="apple" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M16.9 1c.1 1.3-.5 2.5-1.2 3.3a4.3 4.3 0 0 1-3.3 1.6c-.1-1.2.5-2.5 1.3-3.3A5 5 0 0 1 16.9 1Zm3.9 15.8c-.3 1.1-1 2.5-1.8 3.6-.9 1.3-1.7 2.6-3.2 2.6-1.3 0-1.8-.8-3.4-.8s-2.3.8-3.5.8c-1.5 0-2.4-1.4-3.3-2.7C4 17.8 2.7 13.5 3.9 10a5.7 5.7 0 0 1 5.2-3.8c1.4 0 2.5.8 3.4.8s2.4-1 4.1-.9a5.4 5.4 0 0 1 3.9 2.1 5 5 0 0 0 .3 8.6Z"/></symbol>
     <symbol id="windows" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
   </svg>
   <header id="home">
-    <a class="wordmark" href="#home" aria-label="Uni 首页"><img src="./mark.svg" alt="" width="40" height="40">Uni</a>
+    <a class="wordmark" href="#home" aria-label="Uni 首页"><img src="./mark.svg" alt="" width="38" height="38">Uni</a>
     <nav aria-label="主导航">
       <a href="#demo">协作演示</a><a href="#features">功能</a><a href="#faq">常见问题</a>
     </nav>
@@ -38,30 +39,61 @@
   </header>
   <main>
     <div class="intro">
-      <div class="ripples" aria-hidden="true">
-        <svg id="tide" viewBox="0 0 1600 620" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="sea" x1="0" x2="1" y1="0" y2="0.1">
-              <stop stop-color="#ab99fa"/>
-              <stop offset=".22" stop-color="#7058d3"/>
-              <stop offset=".5" stop-color="#cfc5ff"/>
-              <stop offset=".76" stop-color="#a081ef"/>
-              <stop offset="1" stop-color="#8e8df6"/>
-            </linearGradient>
-          </defs>
-          <g stroke="url(#sea)" fill="none"></g>
-        </svg>
-      </div>
-      <section class="hero">
-        <h1>交代一次，<wbr>Uni 主动跟进</h1>
-        <p>从核对材料到分派任务，Uni 帮你盯住进度，<br class="narrow">在需要你做决定时找你。</p>
-        <div class="actions">
-          <a class="action primary" href="#download"><svg aria-hidden="true"><use href="#down"/></svg>下载 Uni</a>
-          <a class="action secondary" href="#demo" id="play-demo"><svg aria-hidden="true"><use href="#play"/></svg>播放演示</a>
+      <section class="hero wide">
+        <div class="invitation">
+          <h1>一个组织，<br>一个 Agent。</h1>
+          <p>让信息以机器的速度，在人之间流动。<br>Uni 从团队授权共享的工作中理解全局。一个岗位有了变化，相关同事就知道会受什么影响、接下来该做什么。</p>
+          <div class="actions">
+            <a class="action primary" href="#download"><svg aria-hidden="true"><use href="#down"/></svg>下载 Uni</a>
+            <a class="action secondary" href="#demo" id="play-demo"><svg aria-hidden="true"><use href="#play"/></svg>播放演示</a>
+          </div>
+          <small class="activation">macOS 与 Windows 双人内测版，需激活码</small>
         </div>
-        <small class="activation">独立授权 · 首次使用需在线激活</small>
+        <div class="orbit" aria-hidden="true">
+          <svg class="orbits" viewBox="-320 -248 640 496">
+            <defs>
+              <linearGradient id="thread" x1="0" x2="1" y1="0" y2=".6">
+                <stop stop-color="#ffb278"/><stop offset=".52" stop-color="#de6541"/><stop offset="1" stop-color="#be482e"/>
+              </linearGradient>
+              <ellipse id="ring" rx="270" ry="119"/>
+              <!-- Nested transforms fan one contour into a woven surface. -->
+              <g id="strand">
+                <use href="#ring"/>
+                <use href="#ring" transform="rotate(.95) scale(.984 1.016)"/>
+                <use href="#ring" transform="rotate(1.9) scale(.968 1.032)"/>
+                <use href="#ring" transform="rotate(2.85) scale(.952 1.048)"/>
+              </g>
+              <g id="weave">
+                <use href="#strand"/>
+                <use href="#strand" transform="rotate(3.8) scale(.937 1.064)"/>
+                <use href="#strand" transform="rotate(7.6) scale(.878 1.132)"/>
+                <use href="#strand" transform="rotate(11.4) scale(.823 1.205)"/>
+              </g>
+              <ellipse id="lane" rx="298" ry="155" transform="rotate(-26)" pathLength="100"/>
+            </defs>
+            <g fill="none" stroke="url(#thread)" stroke-width=".95" class="silk">
+              <g transform="rotate(-26)">
+                <use href="#weave"/>
+                <use href="#weave" transform="rotate(15.2) scale(.771 1.283)"/>
+                <use href="#weave" transform="rotate(30.4) scale(.595 1.646)"/>
+              </g>
+            </g>
+            <g fill="none">
+              <use href="#lane" stroke="#e7d8d2" stroke-width="1" stroke-dasharray=".16 .32"/>
+              <use href="#lane" stroke="#be482e" stroke-width="2" class="signal"/>
+            </g>
+            <g class="beads" fill="#be482e">
+              <circle cx="-255" cy="161" r="5"/><circle cx="125" cy="-187" r="4"/>
+              <circle cx="274" cy="-78" r="3"/><circle cx="-149" cy="-87" r="3"/>
+            </g>
+          </svg>
+          <div class="core"><img src="./mark.svg" alt="" width="104" height="104"></div>
+          <span class="satellite papers"><svg><use href="#budget"/></svg></span>
+          <span class="satellite alert"><svg><use href="#campaign"/></svg></span>
+          <span class="satellite done"><svg><use href="#users"/></svg></span>
+        </div>
       </section>
-      <section id="demo" aria-label="团队任务交互演示">
+      <section id="demo" class="wide" aria-label="四人试点协作演示，使用合成数据">
         <div class="window">
           <div class="rail" aria-hidden="true">
             <div class="lights"><i></i><i></i><i></i></div>
@@ -72,63 +104,65 @@
             <span class="active"><svg><use href="#users"/></svg>团队</span>
             <span><svg><use href="#folder"/></svg>本机材料</span>
             <span><svg><use href="#monitor"/></svg>电脑操作</span>
-            <div class="profile"><b>林</b>林然 <small>Boss</small></div>
+            <div class="profile"><b>林</b>林然 <small>负责人</small></div>
           </div>
           <div class="team">
             <div class="topbar">
-              <span><svg aria-hidden="true"><use href="#users"/></svg>远帆项目组</span>
-              <div class="demo-tag">互动示例</div>
+              <span><svg aria-hidden="true"><use href="#users"/></svg>联合获客</span>
+              <div class="demo-tag">四人试点 · 模拟演示</div>
             </div>
             <div class="task">
-              <div class="subject"><h2>核对首批交付尾款</h2><span id="phase">已派单</span></div>
-              <div class="task-detail">助理 · 苏禾 <i></i> 今天 16:00 前核清金额并提交计算式</div>
+              <div class="subject"><h2>12 万元，80 条线索</h2><span id="phase">已授权</span></div>
+              <div class="task-detail">负责人 · 财务 · 人力 · 市场 <i></i> 已开启自动核对</div>
               <div class="scene">
                 <div class="conversation" id="conversation" role="status" aria-live="polite" aria-atomic="true">
-                  <div class="line person"><p id="speech">请按已验收数量核算尾款，列出单价和预付款。</p><b id="initial">林</b></div>
+                  <div class="line person"><p id="speech">本次活动总投入控制在 12 万元内，至少拿到 80 条合格线索。</p><b id="initial">林</b></div>
                   <div class="line answer"><img src="./mark.svg" alt="Uni" width="31" height="31"><div>
-                    <strong id="response">已派给苏禾，我会跟进。</strong>
-                    <p id="detail">我会在 14:00 提醒她汇报进度，结果交给你验收。</p>
+                    <strong id="response">我会把三个岗位的成果放在一起核对。</strong>
+                    <p id="detail">财务核预算，人力排班，市场做方案。每人确认同步自己的工作成果就行，无需另填汇报表。</p>
                   </div></div>
                 </div>
                 <div class="controls">
-                  <button type="button" class="next" id="advance">查看进度 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-                  <button type="button" class="replay" id="auto">自动播放</button>
+                  <button type="button" class="next" id="advance">查看冲突 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                  <button type="button" class="replay" id="auto" aria-pressed="false">自动播放</button>
                 </div>
               </div>
             </div>
           </div>
           <div class="record">
-            <h3>跟进记录</h3>
+            <h3>信息流转</h3>
             <div class="track" role="group" aria-label="跳转到指定环节">
-              <button type="button" aria-current="step"><i></i><span>派单<small>09:30</small></span></button>
-              <button type="button"><i></i><span>跟进<small>14:00</small></span></button>
-              <button type="button"><i></i><span>交件<small>14:25</small></span></button>
-              <button type="button"><i></i><span>退回重做<small>14:40</small></span></button>
-              <button type="button"><i></i><span>验收<small>15:20</small></span></button>
+              <button type="button" aria-current="step"><i></i><span>分工<small>立项</small></span></button>
+              <button type="button"><i></i><span>核对<small>首稿</small></span></button>
+              <button type="button"><i></i><span>修订<small>二稿</small></span></button>
+              <button type="button"><i></i><span>批准<small>定稿</small></span></button>
+              <button type="button"><i></i><span>补件<small>执行后</small></span></button>
+              <button type="button"><i></i><span>验收<small>结案</small></span></button>
             </div>
           </div>
         </div>
-        <noscript>启用 JavaScript 可互动体验从派单到验收的全过程。</noscript>
+        <noscript>启用 JavaScript 可互动体验团队从分工到验收的全过程。</noscript>
       </section>
     </div>
 
     <section id="features" class="wide">
-      <h2>从一个文件夹开始</h2>
+      <p class="scope">组织协作 · 四人试点需单独授权</p>
+      <h2>同一件事，各自的下一步</h2>
       <div class="features">
         <article>
           <svg aria-hidden="true"><use href="#folder"/></svg>
-          <h3>资料和对话，放在一起</h3>
-          <p>选一个文件夹，点开原文，边读边问。换到另一个项目，对话也跟着切换。回来时，继续上次的话题。</p>
+          <h3>在工作中汇集信息</h3>
+          <p>财务核账、人力排班、市场改方案。成员确认同步的成果，成为 Uni 理解整件事的依据。私人对话和未提交的草稿留在个人空间。</p>
         </article>
         <article>
           <svg aria-hidden="true"><use href="#bell"/></svg>
-          <h3>有了进展，Uni 找你</h3>
-          <p>设定目标和时间。授权目录有新材料、任务遇到阻碍，或到了约定的时间，打开「Uni 找你」就能看到待办。</p>
+          <h3>把影响送到相关岗位</h3>
+          <p>预算、人手和报价单独看都合理，放在一起就有冲突。Uni 算出可用的 9 万元和 10 人日，只请市场改方案。</p>
         </article>
         <article>
           <svg aria-hidden="true"><use href="#users"/></svg>
-          <h3>两地办公，一处验收</h3>
-          <p>通过邀请码与一名助理组队。把任务和验收要求交给 Uni。结果不合要求，可以写清原因，退回重做。</p>
+          <h3>让负责人专注判断</h3>
+          <p>负责人能直接核对方案、差异和原始依据，决定是否批准。执行后有偏差，Uni 分别找经办人补齐，再交给负责人验收。</p>
         </article>
       </div>
     </section>
@@ -136,25 +170,34 @@
     <section id="download" class="download">
       <img src="./mark.svg" alt="" width="62" height="62">
       <h2>下载 Uni 桌面版</h2>
+      <p class="version">0.4.0 双人内测版 · 一名负责人和一名成员</p>
+      <p class="release-scope">可远程派单、交件、退回和验收。上方演示的四人联合核对需另行开通试点。</p>
+      <section id="group-entry" aria-label="组织邀请" hidden>
+        <h3>加入同事所在的团队</h3>
+        <p>在工作电脑上安装支持组织链接的 Uni。向管理员私下领取本人的设备激活码。激活后在「团队 → 远程协作」选择「我是成员」，填写姓名并粘贴入组码。</p>
+        <button class="action primary" type="button" id="copy-join">复制入组码</button>
+        <p role="status" id="join-status">链接最长有效 24 小时。请只发给本组织成员。</p>
+      </section>
+      <noscript>请启用 JavaScript 后刷新，以加载下载链接和校验值。</noscript>
       <div class="downloads">
         <button class="platform" type="button" data-download="mac" disabled>
           <svg aria-hidden="true"><use href="#apple"/></svg>
-          <span><strong>macOS</strong><span data-detail="mac">Apple 芯片 · DMG</span></span>
+          <span><strong>macOS 13+</strong><span data-detail="mac">Apple 芯片 · DMG</span></span>
           <span data-label>待发布</span>
         </button>
         <button class="platform" type="button" data-download="win" disabled>
           <svg aria-hidden="true"><use href="#windows"/></svg>
-          <span><strong>Windows</strong><span data-detail="win">64 位 · ZIP</span></span>
+          <span><strong>Windows</strong><span data-detail="win">x64 · ZIP</span></span>
           <span data-label>待发布</span>
         </button>
       </div>
-      <p id="download-status" role="status">Uni 0.4.0 内测版。首次打开需联网输入激活码，每个码绑定一台设备。</p>
-      <p class="billing-note">团队订阅暂未开放。内测需要管理员签发的激活码，请先确认你已获得授权。</p>
+      <p id="download-status" role="status">首次打开需联网输入管理员签发的激活码，每个码绑定一台设备。</p>
+      <p class="billing-note">内测包未经 Apple 公证或 Windows 发布者签名，系统可能拦截。团队订阅暂未开放。</p>
       <div id="access">
         <details class="checks"><summary>安装说明与 SHA-256 校验值</summary>
-          <p><b>Mac</b>打开 DMG，将 Uni Desktop 拖入「应用程序」。支持 Apple 芯片。</p>
+          <p><b>Mac</b>打开 DMG，将 Uni Desktop 拖入「应用程序」。需要 macOS 13 或更高版本和 Apple 芯片。</p>
           <p><b>Windows</b>将 ZIP 完整解压到本机，在解压文件夹中运行 Uni.exe。</p>
-          <p>这两个内测包尚未通过 Apple 开发者签名与公证或 Windows 发布者签名。系统可能提示未知开发者。请核对来源与下方摘要，若系统拦截，请联系管理员。无需关闭系统安全防护。</p>
+          <p>请核对安装包的来源与下方摘要。若系统拦截，请联系管理员，保持系统安全防护开启。</p>
           <div id="checksums"></div>
         </details>
       </div>
@@ -165,7 +208,7 @@
       <div class="questions">
         <details>
           <summary>团队积分如何使用？</summary>
-          <p>计划提供 4 人、10 人、30 人共享月度积分包，复杂组织可单独定制。模型输入是否命中缓存、输出长度和使用时段都会影响消耗。当前内测的远程协作支持一名负责人和一名助理，需自行连接 Agent，尚未开放积分抵扣。</p>
+          <p>计划提供 4 人、10 人、30 人共享月度积分包，复杂组织可单独定制。模型输入是否命中缓存、输出长度和使用时段都会影响消耗。本站提供的 0.4.0 内测版支持一名负责人和一名成员远程协作，使用 AI 需自行连接 Agent，尚未开放积分抵扣。</p>
         </details>
         <details>
           <summary>怎样购买和续费？</summary>
@@ -173,15 +216,15 @@
         </details>
         <details>
           <summary>安装后怎么开始？</summary>
-          <p>通过原邀请渠道向管理员获取一次性激活码，7 天内在要使用的电脑上联网激活。启动和使用期间都需要在线验证。进入工作台后，连接你自己的 Agent，选一个材料文件夹，告诉 Uni 需要完成什么。要与助理协作，请从「团队」进入，根据身份创建或加入组织。</p>
+          <p>通过原邀请渠道向管理员获取一次性激活码，7 天内在要使用的电脑上联网激活。启动和使用期间都需要在线验证。进入工作台后，打开「团队」，由负责人创建组织，成员通过邀请加入。要用 AI 分析材料，请另行连接自己的 Agent。</p>
         </details>
         <details>
-          <summary>我的文件会自动发给助理吗？</summary>
+          <summary>我的文件会自动发给成员吗？</summary>
           <p>不会。远程团队服务保存组织与成员信息、你们主动提交的任务内容和操作记录。个人材料库和对话不会自动共享。使用 AI 处理选中的材料时，相关内容会提交给你连接的 Agent 服务。</p>
         </details>
         <details>
           <summary>必须在同一网络、同时在线吗？</summary>
-          <p>使用远程团队时，两端可以连接不同网络。Boss 离线时助理仍可交件，重开应用后同步结果。局域网模式下，双方需要在同一网络，且 Boss 端要保持运行。</p>
+          <p>使用远程团队时，两端可以连接不同网络。负责人离线时，成员仍可交件。负责人重开应用后即可同步结果。局域网模式下，双方需在同一网络，负责人还要保持 Uni 运行。</p>
         </details>
         <details>
           <summary>Uni 支持哪些文件？</summary>
