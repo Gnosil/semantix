@@ -1,22 +1,27 @@
 // Public release metadata only. No activation, device or model credentials.
+// site/build.mjs injects both verified release digests. Source previews stay disabled.
 const downloads = [
   {
     "platform": "mac",
-    "file": "Uni-0.4.0-Mac-arm64.dmg",
-    "sha": "e8c0207ea9fb6899b7b94437a98d2684cb5ebcba9226041e456050724184bde5",
-    "bytes": 136467924
+    "file": "Uni-Astra-0.9.0-Mac-arm64.dmg",
+    "bytes": 137142219,
+    "sha": "0c6363b51234b2706954ad876942e2f4d78af16208490ef2f4093ef94b086d28"
   },
   {
     "platform": "win",
-    "file": "Uni-0.4.0-Windows-x64.zip",
-    "sha": "4539cda3274e4d0edb0be144b06b8ed6e1a25db8b376325b1566d7c2f142e6b7",
-    "bytes": 161959329
+    "file": "Uni-Astra-0.9.0-Windows-x64.zip",
+    "bytes": 162151340,
+    "sha": "a17538c430310ee77ce34c9b8890e487ae7d48780dbad97749ca7c005c5b8f7d"
   }
 ];
+const available = [];
 for (const item of downloads) {
-  const button = document.querySelector('[data-download="'+item.platform+'"]');
-  const version = /^Uni-(\d+\.\d+\.\d+)-/.exec(item.file)?.[1];
-  if (!version) continue;
+  const version = /^Uni-Astra-(\d+\.\d+\.\d+)-/.exec(item.file)?.[1];
+  const suffix = { mac: 'Mac-arm64.dmg', win: 'Windows-x64.zip' }[item.platform];
+  if (!version || !suffix || item.file !== 'Uni-Astra-' + version + '-' + suffix ||
+      !Number.isSafeInteger(item.bytes) || item.bytes < 1 || !/^[a-f0-9]{64}$/.test(item.sha)) continue;
+  const button = document.querySelector('[data-download="' + item.platform + '"]');
+  available.push(item);
   const label = button.querySelector('[data-label]');
   label.textContent = '下载';
   const details = button.querySelector('[data-detail]');
@@ -51,17 +56,17 @@ for (const item of downloads) {
     current = /^UNI-G2\.[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.[\w-]{43}$/.test(value) ? value : '';
     box.hidden = false;
     copy.disabled = !current;
-    status.textContent = current ? '链接最长有效 24 小时。仅限同一订阅下的设备。' : '链接不完整，请让负责人重新发送组织链接。';
+    status.textContent = current ? '这是旧版组织链接。首次登录请向负责人索取 20 位邀请码。' : '链接不完整，请让负责人重新发送组织链接。';
     // The site may still be serving an earlier channel. Do not offer incompatible installers to invitees.
     let supported = 0;
-    for (const item of downloads) {
+    for (const item of available) {
       const platform = document.querySelector('[data-download="' + item.platform + '"]');
-      const match = /^Uni-(\d+)\.(\d+)\.(\d+)-/.exec(item.file);
+      const match = /^Uni-Astra-(\d+)\.(\d+)\.(\d+)-/.exec(item.file);
       platform.disabled = !match || (+match[1] === 0 && +match[2] < 6);
       platform.querySelector('[data-label]').textContent = platform.disabled ? '不兼容' : '下载';
       if (!platform.disabled) supported++;
     }
-    message.textContent = supported ? regular : '本站当前安装包尚不支持组织链接。请向管理员领取 0.6.0 或更新的内测版。';
+    message.textContent = supported ? regular : '当前安装包不支持组织链接。请向负责人索取 20 位邀请码。';
     document.getElementById('download').scrollIntoView({behavior:'instant'});
   }
   copy.addEventListener('click', async () => {
@@ -69,9 +74,9 @@ for (const item of downloads) {
     const code = current;
     try {
       await navigator.clipboard.writeText(code);
-      if (current === code) status.textContent = '已复制。请打开桌面版，在「我是成员」粘贴入组码。';
+      if (current === code) status.textContent = '已复制旧版入组码。仅限已激活设备在「团队」内使用。';
     } catch {
-      if (current === code) status.textContent = '未能写入剪贴板。也可在桌面版直接粘贴群里收到的完整链接。';
+      if (current === code) status.textContent = '复制失败。已激活设备可在「团队」内粘贴完整链接。';
     }
   });
   window.addEventListener('hashchange', receive);
