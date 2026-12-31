@@ -6,12 +6,12 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="一个组织，一个 Agent。Uni 汇聚团队授权共享的工作信息，分析跨岗位的影响，让每个人及时知道自己该做什么。体验四人协作示例，下载 macOS 或 Windows 双人内测版。">
+  <meta name="description" content="一个组织，一个 Agent。Uni 汇聚团队授权共享的工作信息，分析跨岗位的影响，让每个人及时知道自己该做什么。体验四人协作示例，下载 macOS 或 Windows 组织内测版。">
   <title>Uni · 一个组织，一个 Agent</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <script defer src="./site.js"></script>
-  <script defer src="./access.js"></script>
+  <script defer src="./access.js?v=0.9.0"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
@@ -47,7 +47,7 @@
             <a class="action primary" href="#download"><svg aria-hidden="true"><use href="#down"/></svg>下载 Uni</a>
             <a class="action secondary" href="#demo" id="play-demo"><svg aria-hidden="true"><use href="#play"/></svg>播放演示</a>
           </div>
-          <small class="activation">macOS 与 Windows 双人内测版，需激活码</small>
+          <small class="activation">macOS 与 Windows 组织内测版 · 凭授权码或邀请码加入</small>
         </div>
         <div class="orbit" aria-hidden="true">
           <svg class="orbits" viewBox="-320 -248 640 496">
@@ -93,7 +93,7 @@
           <span class="satellite done"><svg><use href="#users"/></svg></span>
         </div>
       </section>
-      <section id="demo" class="wide" aria-label="四人试点协作演示，使用合成数据">
+      <section id="demo" class="wide" aria-label="四人远程协作演示，使用合成数据">
         <div class="window">
           <div class="rail" aria-hidden="true">
             <div class="lights"><i></i><i></i><i></i></div>
@@ -109,7 +109,7 @@
           <div class="team">
             <div class="topbar">
               <span><svg aria-hidden="true"><use href="#users"/></svg>联合获客</span>
-              <div class="demo-tag">四人试点 · 模拟演示</div>
+              <div class="demo-tag">四人协作 · 模拟演示</div>
             </div>
             <div class="task">
               <div class="subject"><h2>12 万元，80 条线索</h2><span id="phase">已授权</span></div>
@@ -146,7 +146,7 @@
     </div>
 
     <section id="features" class="wide">
-      <p class="scope">组织协作 · 四人试点需单独授权</p>
+      <p class="scope">远程协作 · 1 位负责人和最多 3 位成员</p>
       <h2>同一件事，各自的下一步</h2>
       <div class="features">
         <article>
@@ -170,19 +170,19 @@
     <section id="download" class="download">
       <img src="./mark.svg" alt="" width="62" height="62">
       <h2>下载 Uni 桌面版</h2>
-      <p class="version">0.4.0 双人内测版 · 一名负责人和一名成员</p>
-      <p class="release-scope">可远程派单、交件、退回和验收。上方演示的四人联合核对需另行开通试点。</p>
+      <p class="version">0.9.0 组织内测版 · <span>1 位负责人和最多 3 位成员</span></p>
+      <p class="release-scope">在不同网络也能派单、交件、退回和验收。模型由 Uni 团队托管，无需配置 API 密钥。</p>
       <section id="group-entry" aria-label="组织邀请" hidden>
-        <h3>加入同事所在的团队</h3>
-        <p>在工作电脑上安装支持组织链接的 Uni。向管理员私下领取本人的设备激活码。激活后在「团队 → 远程协作」选择「我是成员」，填写姓名并粘贴入组码。</p>
-        <button class="action primary" type="button" id="copy-join">复制入组码</button>
-        <p role="status" id="join-status">链接最长有效 24 小时。请只发给本组织成员。</p>
+        <h3>收到旧版组织链接？</h3>
+        <p>新设备请使用负责人分享的 20 位邀请码。已激活的设备仍可在「团队 → 远程协作」选择「我是成员」，粘贴旧版入组码。</p>
+        <button class="action primary" type="button" id="copy-join">复制旧版入组码</button>
+        <p role="status" id="join-status">请只向受邀成员分享。</p>
       </section>
       <noscript>请启用 JavaScript 后刷新，以加载下载链接和校验值。</noscript>
       <div class="downloads">
         <button class="platform" type="button" data-download="mac" disabled>
           <svg aria-hidden="true"><use href="#apple"/></svg>
-          <span><strong>macOS 13+</strong><span data-detail="mac">Apple 芯片 · DMG</span></span>
+          <span><strong>macOS</strong><span data-detail="mac">Apple 芯片 · DMG</span></span>
           <span data-label>待发布</span>
         </button>
         <button class="platform" type="button" data-download="win" disabled>
@@ -191,13 +191,13 @@
           <span data-label>待发布</span>
         </button>
       </div>
-      <p id="download-status" role="status">首次打开需联网输入管理员签发的激活码，每个码绑定一台设备。</p>
-      <p class="billing-note">内测包未经 Apple 公证或 Windows 发布者签名，系统可能拦截。团队订阅暂未开放。</p>
+      <p id="download-status" role="status">首次打开时，负责人用授权码创建组织，成员用 20 位邀请码加入项目。</p>
+      <p class="billing-note">Mac 版尚未通过 Apple 公证，Windows 版尚无发布者签名。系统可能拦截安装。</p>
       <div id="access">
         <details class="checks"><summary>安装说明与 SHA-256 校验值</summary>
-          <p><b>Mac</b>打开 DMG，将 Uni Desktop 拖入「应用程序」。需要 macOS 13 或更高版本和 Apple 芯片。</p>
-          <p><b>Windows</b>将 ZIP 完整解压到本机，在解压文件夹中运行 Uni.exe。</p>
-          <p>请核对安装包的来源与下方摘要。若系统拦截，请联系管理员，保持系统安全防护开启。</p>
+          <p><b>Mac</b>适用于 Apple 芯片（ARM64）。打开 DMG，将 Uni Astra Pilot.app 拖入「应用程序」，再从那里打开。</p>
+          <p><b>Windows</b>将 ZIP 完整解压到本机，在 Uni-win32-x64 文件夹内运行 Uni.exe。</p>
+          <p>安装前请核对来源与下方 SHA-256。若系统拦截，请联系管理员，保持系统安全防护开启。</p>
           <div id="checksums"></div>
         </details>
       </div>
@@ -207,28 +207,29 @@
       <h2>常见问题</h2>
       <div class="questions">
         <details>
-          <summary>团队积分如何使用？</summary>
-          <p>计划提供 4 人、10 人、30 人共享月度积分包，复杂组织可单独定制。模型输入是否命中缓存、输出长度和使用时段都会影响消耗。本站提供的 0.4.0 内测版支持一名负责人和一名成员远程协作，使用 AI 需自行连接 Agent，尚未开放积分抵扣。</p>
+          <summary>我是负责人，怎样创建组织？</summary>
+          <p>向管理员领取负责人授权码。首次打开 Uni，选择「我是负责人」，填写组织名称，在「负责人设备码」中粘贴授权码，再点「创建组织并获取邀请码」。把邀请码私下发给成员，请保管好自己的授权码。</p>
         </details>
         <details>
-          <summary>怎样购买和续费？</summary>
-          <p>开售后，管理员将签发团队购买验证码。通过 Uni 收银台用支付宝付款后，请保留订单号。管理员核实交易后，每个席位分别获得一次性激活码。首台设备激活后全组共用一个月的订阅期，到期手动续费。Uni 与 Semantix 余额独立。</p>
+          <summary>我是成员，需要另领设备码吗？</summary>
+          <p>无需另领。打开 Uni，选择「我是成员」，粘贴负责人分享的 20 位邀请码，点「加入项目」。邀请码最长有效 24 小时，过期、满员或被撤销后无法加入。请让负责人在「团队」核对名额并生成新码。</p>
         </details>
         <details>
-          <summary>安装后怎么开始？</summary>
-          <p>通过原邀请渠道向管理员获取一次性激活码，7 天内在要使用的电脑上联网激活。启动和使用期间都需要在线验证。进入工作台后，打开「团队」，由负责人创建组织，成员通过邀请加入。要用 AI 分析材料，请另行连接自己的 Agent。</p>
+          <summary>已经加入组织，怎样更新？</summary>
+          <p>从原通道转入云内测，需先手动安装一次。请在原电脑和原系统账号下操作，保留本机资料。已使用云内测版的用户可选「设置 → 检查更新」。有新版时点「下载更新」，保存工作，等任务结束后点「重启并更新」。</p>
+          <p>如果授权验证中断，请保留原有数据，恢复联网后点「立即重试」。Mac 如提示无法读取凭据，请先解锁原钥匙串并允许 Uni 访问，切勿重置钥匙串。</p>
         </details>
         <details>
           <summary>我的文件会自动发给成员吗？</summary>
-          <p>不会。远程团队服务保存组织与成员信息、你们主动提交的任务内容和操作记录。个人材料库和对话不会自动共享。使用 AI 处理选中的材料时，相关内容会提交给你连接的 Agent 服务。</p>
+          <p>不会。组织信息、团队任务、个人云对话和你主动上传的材料由 Uni 自有服务器处理。成员的个人对话彼此独立。确认交件后，相关人员可按权限查看你提交的内容。</p>
         </details>
         <details>
           <summary>必须在同一网络、同时在线吗？</summary>
-          <p>使用远程团队时，两端可以连接不同网络。负责人离线时，成员仍可交件。负责人重开应用后即可同步结果。局域网模式下，双方需在同一网络，负责人还要保持 Uni 运行。</p>
+          <p>远程协作无需连接同一局域网。负责人离线时，成员仍可联网交件，负责人重新打开 Uni 后即可同步结果。启动和使用期间需要联网验证授权。</p>
         </details>
         <details>
           <summary>Uni 支持哪些文件？</summary>
-          <p>可以打开带文字层的 PDF 和 DOCX 查看内容，扫描版 PDF 目前仅支持页面预览。你也可以在本机材料中选择要带入对话的文件。</p>
+          <p>「本机材料」可预览 PDF 和 DOCX，暂不支持把本机原件直接作为云对话附件。需要分析时，请在「云端材料 → 添加文本」中选择 UTF-8 文本文件（TXT、Markdown 或 CSV），也可粘贴文字。核对文件名与正文后点「保存到云端」，再选择要带入对话的材料。</p>
         </details>
       </div>
     </section>
