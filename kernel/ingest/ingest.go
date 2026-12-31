@@ -250,7 +250,7 @@ func (p Pipeline) Run(src Source) (map[string]int, error) {
 			if sl.Type == slice.Context && p.Scope != slice.Project {
 				continue
 			}
-			sl.Scope = p.Scope
+			slice.SetExtractionScope(sl, p.Scope)
 			if err := p.Store.Put(sl); err != nil {
 				return stats, fmt.Errorf("ingest %s: put %s: %w (persisted %d of %d slices before failure)",
 					se.SessionID, sl.ID, err, n, len(slices))
