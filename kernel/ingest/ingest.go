@@ -223,9 +223,28 @@ type Pipeline struct {
 	Project   string
 }
 
+// extractionStore limits history retention to observations from this pipeline.
+// File stores can merge under their write lock. Other stores retain their own
+// Put hooks and use the existing read/merge/write fallback.
+type extractionStore struct{ slice.Store }
+
+func (s extractionStore) Put(item *slice.Slice) error {
+	if writer, ok := s.Store.(interface{ PutExtraction(*slice.Slice) error }); ok {
+		return writer.PutExtraction(item)
+	}
+	slice.EnforceAdmission(item)
+	existing, err := s.Get(item.ID)
+	if err != nil {
+		return err
+	}
+	slice.RetainExtractionHistory(item, existing)
+	return s.Store.Put(item)
+}
+
 // Run drains the source, extracting and persisting slices per session.
 // It returns per-session counters.
 func (p Pipeline) Run(src Source) (map[string]int, error) {
+	p.Store = extractionStore{p.Store}
 	stats := map[string]int{}
 	for {
 		se, err := src.Next()
