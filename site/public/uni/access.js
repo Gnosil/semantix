@@ -3,15 +3,15 @@
 const downloads = [
   {
     "platform": "mac",
-    "file": "Uni-Astra-0.9.2-Mac-arm64.dmg",
-    "bytes": 137145552,
-    "sha": "032c19af27d189e5019a44a40bacbaf473c4c3be5aabf4a3b06b7663ee8848e4"
+    "file": "Uni-Astra-0.9.5-Mac-arm64.dmg",
+    "bytes": 137226308,
+    "sha": "8e874c786ce2bc204d7283b107759a1cd8682eb40c8318870ee6537d1f90cb53"
   },
   {
     "platform": "win",
-    "file": "Uni-Astra-0.9.2-Windows-x64.zip",
-    "bytes": 162156337,
-    "sha": "4b3715cae83291b79734a0374130935aa6f3a74873f2246e9ab777ea227aead0"
+    "file": "Uni-Astra-0.9.5-Windows-x64.zip",
+    "bytes": 162166665,
+    "sha": "4ee0587bd33cfcca872f879975d413a99312019fcfc0f106964782360229de3f"
   }
 ];
 const available = [];
